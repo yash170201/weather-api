@@ -12,22 +12,21 @@
 
   <body class="{{ bg_class }}">
     <div class="container">
-      <!-- Weather Icon -->
-      <img src="https://openweathermap.org/img/wn/{{ icon }}@2x.png" />
 
-      <!-- Location -->
-      <h2>{{ city }} - {{ date }}</h2>
-
-      <!-- Weather Info -->
-      <p><strong>Temperature:</strong> {{ temp }} °C</p>
-
+  <!-- Top Card -->
+  <div class="top-card">
+    <img src="https://openweathermap.org/img/wn/{{ icon }}@2x.png" />
+    <h2>{{ city }} - {{ date }}</h2>
       <p>
         <strong>Weather:</strong> {{ weather }} {% if weather == "Clear" %} ☀️
         {% elif "Rain" in weather %} 🌧️ {% elif "Cloud" in weather %} ☁️ {%
         endif %}
       </p>
+      </div>
 
-      <!-- Outfit -->
+
+      <!-- Outfit + Advice -->
+  <div class="info-section">
       <h3>Outfit Suggestions:</h3>
       <ul>
         {% for item in outfit %}
@@ -38,12 +37,10 @@
       <!-- Advice -->
       <h3>Advice:</h3>
       <p>{{ advice }}</p>
+    </div>
 
-      <!-- AI Message -->
-      <h3>Smart Suggestion:</h3>
-      <p>{{ ai_message }}</p>
-
-      <!-- Products Section -->
+      <!-- Products -->
+  <div class="products-section">
       <h3>Recommended Products:</h3>
       <h3>{{ tone }}</h3>
 
@@ -78,7 +75,11 @@
       {% else %}
       <p>No products available for this weather.</p>
       {% endif %}
+    </div>
 
+
+    <!-- Pack Bag -->
+      <div class="bag-section">
       <button id="selectAllBtn">Select All</button>
       <button id="clearAllBtn">Clear</button>
 
@@ -132,44 +133,47 @@
       <a href="/" class="back-btn">← Go Back</a>
     </div>
     <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        window.checkboxes = document.querySelectorAll(".check-item");
-        window.progress = document.getElementById("progress");
+document.addEventListener("DOMContentLoaded", function () {
 
-        window.updateProgress = function () {
-          let checked = document.querySelectorAll(".check-item:checked").length;
-          let total = checkboxes.length;
-          progress.innerText = `${checked} / ${total} items packed`;
-        };
+  const checkboxes = document.querySelectorAll(".check-item");
+  const progress = document.getElementById("progress");
 
-        checkboxes.forEach((cb, index) => {
-          cb.checked = localStorage.getItem("item_" + index) === "true";
+  function updateProgress() {
+    let checked = document.querySelectorAll(".check-item:checked").length;
+    let total = checkboxes.length;
+    progress.innerText = `${checked} / ${total} items packed`;
+  }
 
-          cb.addEventListener("change", () => {
-            localStorage.setItem("item_" + index, cb.checked);
-            updateProgress();
-          });
-        });
+  // Load saved state
+  checkboxes.forEach((cb, index) => {
+    cb.checked = localStorage.getItem("item_" + index) === "true";
 
-        updateProgress();
-      });
+    cb.addEventListener("change", () => {
+      localStorage.setItem("item_" + index, cb.checked);
+      updateProgress();
+    });
+  });
 
-      // ✅ NOW accessible from buttons
-      document.getElementById("selectAllBtn").addEventListener("click", () => {
-        checkboxes.forEach((cb, index) => {
-          cb.checked = true;
-          localStorage.setItem("item_" + index, true);
-        });
-        updateProgress();
-      });
+  // Select All
+  document.getElementById("selectAllBtn").addEventListener("click", () => {
+    checkboxes.forEach((cb, index) => {
+      cb.checked = true;
+      localStorage.setItem("item_" + index, true);
+    });
+    updateProgress();
+  });
 
-      document.getElementById("clearAllBtn").addEventListener("click", () => {
-        checkboxes.forEach((cb, index) => {
-          cb.checked = false;
-          localStorage.setItem("item_" + index, false);
-        });
-        updateProgress();
-      });
-    </script>
+  // Clear All
+  document.getElementById("clearAllBtn").addEventListener("click", () => {
+    checkboxes.forEach((cb, index) => {
+      cb.checked = false;
+      localStorage.setItem("item_" + index, false);
+    });
+    updateProgress();
+  });
+
+  updateProgress();
+});
+</script>
   </body>
 </html>
