@@ -11,10 +11,31 @@
   </head>
 
   <body>
-    <h1>Get Weather Conditions</h1>
-    <form action="/weather" method="GET">
-      <input type="text" name="city" id="city" placeholder="Enter a City" />
-      <button type="submit">Submit</button>
-    </form>
+    <div class="container">
+      <h1>Plan Your Trip</h1>
+
+      <form method="POST" action="/weather">
+        <label>City</label>
+        <input
+          type="text"
+          name="city"
+          placeholder="Enter destination"
+          required
+        />
+
+        <label>Date</label>
+        <input type="date" name="date" required />
+
+        <label>Category</label>
+        <select name="category">
+          <option value="all">All</option>
+          <option value="men">Men</option>
+          <option value="women">Women</option>
+          <option value="accessories">Accessories</option>
+        </select>
+
+        <button type="submit">Plan My Trip</button>
+      </form>
+    </div>
   </body>
 </html>

@@ -3,20 +3,173 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{title}} Weather</title>
+    <title>{{ city }} Weather</title>
     <link
-      href="{{url_for ('static',filename='styles/styles.css')}}"
+      href="{{ url_for('static', filename='styles/styles.css') }}"
       rel="stylesheet"
     />
   </head>
-  <body>
-    <h1>{{title}} Weather</h1>
-    <p>{{status}} and {{temp}} &deg;</p>
-    <p>Feels like {{feels_like}} &deg;</p>
 
-    <form action="/weather">
-      <input type="text" name="city" id="city" placeholder="Enter a City" />
-      <button type="submit">Submit</button>
-    </form>
+  <body class="{{ bg_class }}">
+    <div class="container">
+      <!-- Weather Icon -->
+      <img src="https://openweathermap.org/img/wn/{{ icon }}@2x.png" />
+
+      <!-- Location -->
+      <h2>{{ city }} - {{ date }}</h2>
+
+      <!-- Weather Info -->
+      <p><strong>Temperature:</strong> {{ temp }} °C</p>
+
+      <p>
+        <strong>Weather:</strong> {{ weather }} {% if weather == "Clear" %} ☀️
+        {% elif "Rain" in weather %} 🌧️ {% elif "Cloud" in weather %} ☁️ {%
+        endif %}
+      </p>
+
+      <!-- Outfit -->
+      <h3>Outfit Suggestions:</h3>
+      <ul>
+        {% for item in outfit %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+
+      <!-- Advice -->
+      <h3>Advice:</h3>
+      <p>{{ advice }}</p>
+
+      <!-- AI Message -->
+      <h3>Smart Suggestion:</h3>
+      <p>{{ ai_message }}</p>
+
+      <!-- Products Section -->
+      <h3>Recommended Products:</h3>
+      <h3>{{ tone }}</h3>
+
+      <h3>Smart Insights:</h3>
+      <ul>
+        {% for i in insights %}
+        <li>{{ i }}</li>
+        {% endfor %}
+      </ul>
+
+      {% if products %}
+      <div class="products">
+        {% for product in products %}
+        <div class="card">
+          <img
+            src="{{ product.img }}"
+            alt="{{ product.name }}"
+            onerror="this.src = 'https://via.placeholder.com/150'"
+          />
+
+          <div class="card-content">
+            <p>{{ product.name }}</p>
+            <p class="price">{{ product.price }}</p>
+            <p class="rating">{{ product.rating }}</p>
+            <a href="{{ product.link }}" target="_blank" class="buy-btn"
+              >View on Store</a
+            >
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p>No products available for this weather.</p>
+      {% endif %}
+
+      <button id="selectAllBtn">Select All</button>
+      <button id="clearAllBtn">Clear</button>
+
+      <h3>🧳 Pack My Bag</h3>
+
+      <div class="bag">
+        <h4>Clothing</h4>
+        <ul>
+          {% for item in packing_list.clothing %}
+          <li>
+            <input type="checkbox" class="check-item" />
+            <span>{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <h4>Footwear</h4>
+        <ul>
+          {% for item in packing_list.footwear %}
+          <li>
+            <input type="checkbox" class="check-item" />
+            <span>{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <h4>Accessories</h4>
+        <ul>
+          {% for item in packing_list.accessories %}
+          <li>
+            <input type="checkbox" class="check-item" />
+            <span>{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <h4>Essentials</h4>
+        <ul>
+          {% for item in packing_list.essentials %}
+          <li>
+            <input type="checkbox" class="check-item" />
+            <span>{{ item }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <p id="progress">0 items packed</p>
+      </div>
+
+      <!-- Back Button -->
+      <a href="/" class="back-btn">← Go Back</a>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        window.checkboxes = document.querySelectorAll(".check-item");
+        window.progress = document.getElementById("progress");
+
+        window.updateProgress = function () {
+          let checked = document.querySelectorAll(".check-item:checked").length;
+          let total = checkboxes.length;
+          progress.innerText = `${checked} / ${total} items packed`;
+        };
+
+        checkboxes.forEach((cb, index) => {
+          cb.checked = localStorage.getItem("item_" + index) === "true";
+
+          cb.addEventListener("change", () => {
+            localStorage.setItem("item_" + index, cb.checked);
+            updateProgress();
+          });
+        });
+
+        updateProgress();
+      });
+
+      // ✅ NOW accessible from buttons
+      document.getElementById("selectAllBtn").addEventListener("click", () => {
+        checkboxes.forEach((cb, index) => {
+          cb.checked = true;
+          localStorage.setItem("item_" + index, true);
+        });
+        updateProgress();
+      });
+
+      document.getElementById("clearAllBtn").addEventListener("click", () => {
+        checkboxes.forEach((cb, index) => {
+          cb.checked = false;
+          localStorage.setItem("item_" + index, false);
+        });
+        updateProgress();
+      });
+    </script>
   </body>
 </html>
